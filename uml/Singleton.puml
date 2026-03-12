@@ -1,0 +1,26 @@
+@startuml
+abstract class AbstractAircraft {
+
+    - int locationX
+    - int locationY
+    - int speedX
+    - int speedY
+    - int hp
+    - int maxHp
+    + forward() : void
+    + shoot() : List<BaseBullet>
+}
+
+class HeroAircraft {
+    - {static} singleton : HeroAircraft
+    - HeroAircraft(int locationX, int locationY, int speedX, int speedY, int hp)
+    + {static} getInstance() : HeroAircraft
+    + forward() : void
+    + shoot() : List<BaseBullet>
+    + increaseHp(increase:int) : void
+}
+
+AbstractAircraft <|-- HeroAircraft
+HeroAircraft <-- HeroAircraft
+
+@enduml

@@ -1,0 +1,60 @@
+@startuml DAO模式类图
+
+'==================== 类定义 ====================
+
+class Score {
+    - scoreDao : ScoreDao
+    - tableModel : DefaultTableModel
+    - currentDifficulty : String
+    + Score(difficultyStr : String)
+    - loadScoreData() : void
+}
+
+abstract class GameTemplate {
+    - scoreDao : ScoreDao
+    + GameTemplate(String difficulty, boolean soundEnabled)
+    # recordScore(playerName : String) : void
+}
+
+interface ScoreDao {
+    + addScore(record : ScoreRecord) : void
+    + getAllScores() : List<ScoreRecord>
+    + saveAll(scores : List<ScoreRecord>) : void
+}
+
+class FileScoreDaoImpl {
+    - filePath : String
+    + FileScoreDaoImpl(filePath : String)
+    + addScore(record : ScoreRecord) : void
+    + getAllScores() : List<ScoreRecord>
+    + saveAll(scores : List<ScoreRecord>) : void
+    - saveScores(scores : List<ScoreRecord>) : void
+}
+
+class ScoreRecord {
+    - {static} serialVersionUID : long
+    - playerName : String
+    - score : int
+    - difficulty : String
+    - recordTime : Date
+    + ScoreRecord(playerName : String, score : int, difficulty : String)
+    + getPlayerName() : String
+    + getScore() : int
+    + getDifficulty() : String
+    + getFormattedTime() : String
+    + compareTo(other : ScoreRecord) : int
+    + toString() : String
+}
+
+'==================== 关系定义 ====================
+
+Score o-> ScoreDao
+GameTemplate o-> ScoreDao
+ScoreDao <|.. FileScoreDaoImpl
+
+Score ..> ScoreRecord
+GameTemplate ..> ScoreRecord
+FileScoreDaoImpl ..> ScoreRecord
+
+@enduml
+

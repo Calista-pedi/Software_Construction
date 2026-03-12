@@ -1,0 +1,45 @@
+@startuml 英雄机射击策略简化类图
+
+'==================== 类定义 ====================
+
+class Game {
+    - heroAircraft : HeroAircraft
+    - enemyAircrafts : List<AbstractAircraft>
+    - boss : AbstractAircraft
+    + action() : void
+}
+
+abstract class AbstractAircraft {
+    - shootStrategy : ShootStrategy
+    + setShootStrategy(strategy : ShootStrategy) : void
+    + shoot() : List<BaseBullet>
+}
+
+interface ShootStrategy {
+    + shoot(locationX:int, locationY:int, speedX:int, speedY:int, direction:int, shootNum:int, power:int) : List<BaseBullet>
+}
+
+class StraightShootStrategy{
+    + shoot(locationX:int, locationY:int, speedX:int, speedY:int, direction:int, shootNum:int, power:int) : List<BaseBullet>
+}
+
+class ScatteringShootStrategy{
+    - bulletSpeedXStep:int
+    + shoot(locationX:int, locationY:int, speedX:int, speedY:int, direction:int, shootNum:int, power:int) : List<BaseBullet>
+}
+
+class NormalShootStrategy{
+    - bulletSpeed:int
+    - angleStep:double
+    + shoot(locationX:int, locationY:int, speedX:int, speedY:int, direction:int, shootNum:int, power:int) : List<BaseBullet>
+}
+
+'==================== 关系定义 ====================
+
+Game o-> AbstractAircraft
+AbstractAircraft o-> ShootStrategy
+ShootStrategy <|.. StraightShootStrategy
+ShootStrategy <|.. ScatteringShootStrategy
+ShootStrategy <|.. NormalShootStrategy
+
+@enduml

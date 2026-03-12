@@ -1,0 +1,65 @@
+@startuml
+' 设置布局为从上到下
+top to bottom direction
+
+' 抽象游戏模板
+abstract class GameTemplate {
+    - List<AbstractAircraft> enemyAircraft
+    - List<BaseBullet> heroBullets
+    - List<BaseBullet> enemyBullets
+    - List<AbstractProp> props
+    - int score
+    - int enemyMaxNumber
+    - String difficulty
+
+    + GameTemplate(String difficulty, boolean soundEnabled)
+    # abstract void initializeGameParameters()
+    # abstract EnemyConfig getEnemyConfig()
+    # abstract int getHeroShootCycle()
+    # abstract int getBossScoreThreshold()
+    + void action()
+}
+
+' 简单难度
+class SimpleGame {
+
+    + SimpleGame(String difficulty, boolean soundEnabled)
+    # void initializeGameParameters()
+    # int getEnemyMaxNumber()
+    # int getHeroShootCycle()
+    # int getBossScoreThreshold()
+    # int getBossHp()
+    # void updateDifficulty()
+}
+
+' 普通难度
+class NormalGame {
+
+    + NormalGame(String difficulty, boolean soundEnabled)
+    # void initializeGameParameters()
+    # int getEnemyMaxNumber()
+    # int getHeroShootCycle()
+    # int getBossScoreThreshold()
+    # int getBossHp()
+    # void updateDifficulty()
+}
+
+' 困难难度
+class HardGame {
+
+    + HardGame(String difficulty, boolean soundEnabled)
+    # void initializeGameParameters()
+    # int getEnemyMaxNumber()
+    # int getHeroShootCycle()
+    # int getBossScoreThreshold()
+    # int getBossHp()
+    # void updateDifficulty()
+}
+
+' 继承关系：使用 -up-> 强制箭头向上指向父类，并通过隐藏链接调整子类水平分布
+SimpleGame -up-|> GameTemplate
+NormalGame -up-|> GameTemplate
+HardGame -up-|> GameTemplate
+
+
+@enduml

@@ -1,0 +1,64 @@
+@startuml
+'==================== 敌机类 ====================
+abstract class AbstractEnemy {
+    + AbstractEnemy(int x,int y,int speedX,int speedY,int hp)
+    + getScore(): int
+    + mayDrop(): List<AbstractProp>
+}
+
+class MobEnemy {
+    + MobEnemy(int x,int y,int speedX,int speedY,int hp)
+    + forward(): void
+    + shoot(): List<BaseBullet>
+}
+
+class EliteEnemy {
+    + EliteEnemy(int x,int y,int speedX,int speedY,int hp)
+    + forward(): void
+    + shoot(): List<BaseBullet>
+}
+
+class BossEnemy {
+    + BossEnemy(int x,int y,int speedX,int speedY,int hp)
+    + shoot(): List<BaseBullet>
+    + update(): void
+}
+
+AbstractEnemy <|-- MobEnemy
+AbstractEnemy <|-- EliteEnemy
+AbstractEnemy <|-- BossEnemy
+
+'==================== 工厂接口与实现 ====================
+interface EnemyFactory {
+    + createEnemy(): AbstractEnemy
+}
+
+enum EnemyType {
+    MOB
+    ELITE
+    BOSS
+}
+
+class UnifiedEnemyFactory {
+    - EnemyType type
+    + UnifiedEnemyFactory()
+    + setType(EnemyType): UnifiedEnemyFactory
+    + createEnemy(): AbstractEnemy
+}
+
+EnemyFactory <|.. UnifiedEnemyFactory
+EnemyType ..> UnifiedEnemyFactory : uses
+
+UnifiedEnemyFactory ..> MobEnemy : 《create》
+UnifiedEnemyFactory ..> EliteEnemy : 《create》
+UnifiedEnemyFactory ..> BossEnemy : 《create》
+
+'==================== 使用工厂的类 ====================
+class GameTemplate {
+    - UnifiedEnemyFactory enemyFactory
+    + GameTemplate(String difficulty, boolean soundEnabled)
+}
+
+GameTemplate --> UnifiedEnemyFactory
+
+@enduml

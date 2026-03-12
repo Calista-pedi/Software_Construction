@@ -1,0 +1,334 @@
+@startuml
+' 基础抽象组
+package "basic" {
+    abstract class AbstractFlyingObject {
+        # locationX:int
+        # locationY:int
+        # speedX:int
+        # speedY:int
+        # image:BufferedImage
+        # width:int
+        # height:int
+        # isValid:boolean
+        + AbstractFlyingObject(int locationX, int locationY, int speedX, int speedY)
+        + forward():void
+        + crash(AbstractFlyingObject flyingObject):boolean
+        + getLocationX():int
+        + getLocationY():int
+        + setLocation(double locationX, double locationY):void
+        + getSpeedX():int
+        + getSpeedY():int
+        + getImage():BufferedImage
+        + getWidth():int
+        + getHeight():int
+        + notValid():boolean
+        + vanish():void
+    }
+}
+
+package "bullet" {
+    ' 子弹抽象
+    abstract class BaseBullet {
+        - power:int
+        + BaseBullet(int locationX, int locationY, int speedX, int speedY, int power)
+        + forward():void
+        + getPower():int
+    }
+    AbstractFlyingObject <|-- BaseBullet
+
+    class HeroBullet {
+        + HeroBullet(int locationX, int locationY, int speedX, int speedY, int power)
+    }
+
+    class EnemyBullet {
+        + EnemyBullet(int locationX, int locationY, int speedX, int speedY, int power)
+    }
+
+    BaseBullet <|-- HeroBullet
+    BaseBullet <|-- EnemyBullet
+}
+
+package "aircraft" {
+    ' 飞机抽象（英雄与敌机共同父类）
+    abstract class AbstractAircraft {
+        # maxHp:int
+        # hp:int
+        # shootStrategy:ShootStrategy
+        # direction:int
+        # shootNum:int
+        # power:int
+        # shootCycle:int
+        # shootTimer:int
+        + AbstractAircraft(int locationX, int locationY, int speedX, int speedY, int hp)
+        + decreaseHp(int decrease):void
+        + getHp():int
+        + getMaxHp():int
+        + setHp(int hp):void
+        + updateShootTimer(int timeInterval):boolean
+        + setShootStrategy(ShootStrategy shootStrategy):void
+        + setShootCycle(int shootCycle):void
+        + shoot():List<BaseBullet>
+    }
+
+    AbstractFlyingObject <|-- AbstractAircraft
+
+    ' 英雄机
+    class HeroAircraft {
+        - shootNum:int
+        - power:int
+        - direction:int
+        - {static} instance:HeroAircraft
+        - HeroAircraft(int locationX, int locationY, int speedX, int speedY, int hp)
+        + {static} getInstance():HeroAircraft
+        + getShootNum():int
+        + setShootNum(int shootNum):void
+        + forward():void
+        + shoot():List<BaseBullet>
+    }
+
+    AbstractAircraft <|-- HeroAircraft
+
+    ' 敌机抽象，便于将来扩展精英、Boss 行为（如策略、掉落）
+    abstract class AbstractEnemy {
+        + AbstractEnemy(int locationX, int locationY, int speedX, int speedY, int hp)
+        + {abstract} getScore():int
+        + {abstract} mayDrop():List<AbstractProp>
+    }
+
+    ' 普通敌机
+    class MobEnemy {
+        + MobEnemy(int locationX, int locationY, int speedX, int speedY, int hp)
+        + forward():void
+        + shoot():List<BaseBullet>
+        + getScore():int
+        + mayDrop():List<AbstractProp>
+    }
+
+    ' 精英敌机（射击更频繁/子弹更强，可掉落道具）
+    class EliteEnemy {
+        - direction:int
+        - power:int
+        - propDropRate:double
+        - propFactory:UnifiedPropFactory
+        + EliteEnemy(int locationX, int locationY, int speedX, int speedY, int hp)
+        + forward():void
+        + shoot():List<BaseBullet>
+        + getScore():int
+        + mayDrop():List<AbstractProp>
+    }
+
+    class ElitePlusEnemy {
+        - direction:int
+        - power:int
+        - propDropRate:double
+        - propFactory:UnifiedPropFactory
+        + ElitePlusEnemy(int locationX, int locationY, int speedX, int speedY, int hp)
+        + forward():void
+        + shoot():List<BaseBullet>
+        + getScore():int
+        + mayDrop():List<AbstractProp>
+    }
+
+    class BossEnemy {
+        - power:int
+        - shootNum:int
+        - minDrop:int
+        - maxDrop:int
+        - propFactory:UnifiedPropFactory
+        - random:Random
+        + BossEnemy(int locationX, int locationY, int speedX, int speedY, int hp)
+        + shoot():List<BaseBullet>
+        + getScore():int
+        + mayDrop():List<AbstractProp>
+    }
+}
+
+package "prop" {
+    ' 道具抽象
+    abstract class AbstractProp {
+        + AbstractProp(int locationX, int locationY, int speedX, int speedY)
+        + forward():void
+        + {abstract} effect(HeroAircraft heroAircraft):void
+    }
+
+    AbstractFlyingObject <|-- AbstractProp
+
+    class BloodProp {
+        - {static} BLOOD_INCREASE:int
+        + BloodProp(int locationX, int locationY, int speedX, int speedY)
+        + effect(HeroAircraft heroAircraft):void
+    }
+
+    class BombProp {
+        + BombProp(int locationX, int locationY, int speedX, int speedY)
+        + effect(HeroAircraft heroAircraft):void
+    }
+
+    class BulletProp {
+        + BulletProp(int locationX, int locationY, int speedX, int speedY)
+        + effect(HeroAircraft heroAircraft):void
+    }
+
+    class BulletPlusProp {
+        + BulletPlusProp(int locationX, int locationY, int speedX, int speedY)
+        + effect(HeroAircraft heroAircraft):void
+    }
+
+    AbstractProp <|-- BloodProp
+    AbstractProp <|-- BombProp
+    AbstractProp <|-- BulletProp
+    AbstractProp <|-- BulletPlusProp
+}
+
+package "factory.enemy" {
+    interface EnemyFactory {
+        + {abstract} createEnemy():AbstractEnemy
+    }
+
+    enum EnemyType {
+        MOB
+        ELITE
+        ELITE_PLUS
+        BOSS
+    }
+
+    class UnifiedEnemyFactory {
+        - type:EnemyType
+        - randomEnabled:boolean
+        - eliteProbability:double
+        - elitePlusProbability:double
+        - mobHp:int
+        - mobSpeedY:int
+        - eliteHp:int
+        - eliteBaseSpeedY:int
+        - elitePlusHp:int
+        - elitePlusBaseSpeedY:int
+        - bossHp:int
+        - bossSpeedX:int
+        + UnifiedEnemyFactory()
+        + UnifiedEnemyFactory(EnemyType type)
+        + setType(EnemyType type):UnifiedEnemyFactory
+        + configMob(int hp, int speedY):UnifiedEnemyFactory
+        + configElite(int hp, int baseSpeedY):UnifiedEnemyFactory
+        + configElitePlus(int hp, int baseSpeedY):UnifiedEnemyFactory
+        + configBoss(int hp, int speedX):UnifiedEnemyFactory
+        + enableRandom(double eliteProbability):UnifiedEnemyFactory
+        + disableRandom():UnifiedEnemyFactory
+        + setEliteProbability(double eliteProbability):UnifiedEnemyFactory
+        + setElitePlusProbability(double elitePlusProbability):UnifiedEnemyFactory
+        + createEnemy():AbstractEnemy
+        - createMob():AbstractEnemy
+        - createElite():AbstractEnemy
+        - createElitePlus():AbstractEnemy
+        - createBoss():AbstractEnemy
+    }
+
+    AbstractAircraft <|-- AbstractEnemy
+
+    EnemyFactory <|.. UnifiedEnemyFactory
+
+    EliteEnemy <.. UnifiedEnemyFactory
+    MobEnemy <.. UnifiedEnemyFactory
+    ElitePlusEnemy <.. UnifiedEnemyFactory
+    BossEnemy <.. UnifiedEnemyFactory
+
+    AbstractEnemy <|-- MobEnemy
+    AbstractEnemy <|-- EliteEnemy
+    AbstractEnemy <|-- ElitePlusEnemy
+    AbstractEnemy <|-- BossEnemy
+}
+
+package "factory.prop" {
+    interface PropFactory {
+        + {abstract} create(int x, int y):AbstractProp
+    }
+
+    enum PropType {
+        BLOOD
+        BOMB
+        BULLET
+        BULLET_PLUS
+    }
+
+    class UnifiedPropFactory {
+        - type:PropType
+        - speedY:int
+        - randomEnabled:boolean
+        - dropRate:double
+        - random:Random
+        - types:PropType[]
+        + UnifiedPropFactory()
+        + UnifiedPropFactory(PropType type)
+        + setType(PropType type):UnifiedPropFactory
+        + setSpeedY(int speedY):UnifiedPropFactory
+        + enableRandomDrop(double dropRate):UnifiedPropFactory
+        + disableRandomDrop():UnifiedPropFactory
+        + setDropRate(double dropRate):UnifiedPropFactory
+        + create(int x, int y):AbstractProp
+        + generate(int x, int y):List<AbstractProp>
+    }
+
+    PropFactory <|.. UnifiedPropFactory
+
+    BloodProp <.. UnifiedPropFactory
+    BombProp <.. UnifiedPropFactory
+    BulletProp <.. UnifiedPropFactory
+    BulletPlusProp <.. UnifiedPropFactory
+}
+
+package strategy {
+    interface ShootStrategy {
+        + {abstract} shoot(int locationX, int locationY, int speedX, int speedY, int direction, int shootNum, int power):List<BaseBullet>
+    }
+
+    class DirectShoot {
+        + shoot(int locationX, int locationY, int speedX, int speedY, int direction, int shootNum, int power):List<BaseBullet>
+    }
+
+    class ScatterShoot {
+        + shoot(int locationX, int locationY, int speedX, int speedY, int direction, int shootNum, int power):List<BaseBullet>
+    }
+
+    class CircleShoot {
+        + shoot(int locationX, int locationY, int speedX, int speedY, int direction, int shootNum, int power):List<BaseBullet>
+    }
+
+    ShootStrategy <|.. DirectShoot
+    ShootStrategy <|.. ScatterShoot
+    ShootStrategy <|.. CircleShoot
+
+    ShootStrategy <-o AbstractAircraft
+}
+
+package dao {
+    interface ScoreDao {
+        + {abstract} addScore(ScoreRecord record):void
+        + {abstract} getAllScores():List<ScoreRecord>
+    }
+
+    class FileScoreDaoImpl {
+        - filePath:String
+        + FileScoreDaoImpl(String filePath)
+        + addScore(ScoreRecord record):void
+        + getAllScores():List<ScoreRecord>
+        - saveScores(List<ScoreRecord> scores):void
+    }
+
+    class ScoreRecord {
+        - {static} serialVersionUID:long
+        - playerName:String
+        - score:int
+        - recordTime:Date
+        + ScoreRecord(String playerName, int score)
+        + getPlayerName():String
+        + getScore():int
+        + getFormattedTime():String
+        + compareTo(ScoreRecord other):int
+        + toString():String
+    }
+
+    ScoreDao <|.. FileScoreDaoImpl
+    ScoreRecord <-- FileScoreDaoImpl
+}
+
+@enduml

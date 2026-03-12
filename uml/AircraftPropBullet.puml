@@ -1,0 +1,201 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+    abstract class AbstractFlyingObject {
+        #int locationX
+        #int locationY
+        #int speedX
+        #int speedY
+        #BufferedImage image
+        #int width
+        #int height
+        #boolean isValid
+        --
+        {abstract} +forward(): void
+        +crash(AbstractFlyingObject): boolean
+        +getLocationX(): int
+        +getLocationY(): int
+        +getWidth(): int
+        +getHeight(): int
+        +notValid(): boolean
+        +vanish(): void
+        {abstract} #update(): void
+    }
+
+
+
+    abstract class AbstractAircraft {
+        #int maxHp
+        #int hp
+        #ShootStrategy shootStrategy
+        #int direction
+        #int shootNum
+        #int power
+        #int shootCycle
+        #int shootTimer
+        --
+        +decreaseHp(int): void
+        +getHp(): int
+        +getMaxHp(): int
+        +setHp(int): void
+        +updateShootTimer(int): boolean
+        +setShootStrategy(ShootStrategy): void
+        +setShootCycle(int): void
+        +shoot(): List<BaseBullet>
+        #update(): void
+    }
+    
+    class HeroAircraft {
+        -int shootNum
+        -int power
+        -int direction
+        -static volatile HeroAircraft instance
+        -volatile Thread powerUpTimer
+        --
+        +getInstance(): HeroAircraft
+        +getShootNum(): int
+        +setShootNum(int): void
+        +activatePowerUp(ShootStrategy, int, int): void
+        +revertToDefaultShoot(): void
+        +forward(): void
+        +shoot(): List<BaseBullet>
+    }
+    
+    abstract class AbstractEnemy {
+        --
+        +getScore(): int
+        +mayDrop(): List<AbstractProp>
+    }
+    
+    class MobEnemy {
+        +MobEnemy(int, int, int, int, int)
+        +forward(): void
+        +shoot(): List<BaseBullet>
+        +getScore(): int
+        +mayDrop(): List<AbstractProp>
+    }
+    
+    class EliteEnemy {
+        -int direction
+        -int power
+        -double propDropRate
+        -UnifiedPropFactory propFactory
+        
+        +EliteEnemy(int, int, int, int, int)
+        +forward(): void
+        +shoot(): List<BaseBullet>
+        +getScore(): int
+        +mayDrop(): List<AbstractProp>
+    }
+    
+    class ElitePlusEnemy {
+        -double propDropRate
+        -UnifiedPropFactory propFactory
+        
+        +ElitePlusEnemy(int, int, int, int, int)
+        +forward(): void
+        +shoot(): List<BaseBullet>
+        +update(): void
+        +getScore(): int
+        +mayDrop(): List<AbstractProp>
+    }
+    
+    class BossEnemy {
+        -int power
+        -int shootNum
+        -int minDrop
+        -int maxDrop
+        -UnifiedPropFactory propFactory
+        -Random random
+        
+        +BossEnemy(int, int, int, int, int)
+        +shoot(): List<BaseBullet>
+        +update(): void
+        +getScore(): int
+        +mayDrop(): List<AbstractProp>
+    }
+
+
+
+    abstract class BaseBullet {
+        -int power
+        --
+        +forward(): void
+        +getPower(): int
+    }
+    
+    class HeroBullet {
+        +HeroBullet(int, int, int, int, int)
+    }
+    
+    class EnemyBullet {
+        +EnemyBullet(int, int, int, int, int)
+    }
+
+
+
+    abstract class AbstractProp {
+        --
+        {abstract} +effect(HeroAircraft): void
+    }
+    
+    class BloodProp {
+        -static final int BLOOD_INCREASE
+        
+        +BloodProp(int, int, int, int)
+        +effect(HeroAircraft): void
+    }
+    
+    class BombProp {
+        -List<Observer> observers
+        
+        +BombProp(int, int, int, int)
+        +effect(HeroAircraft): void
+        +addObserver(Observer): void
+        +removeObserver(Observer): void
+        +notifyAllObservers(): void
+    }
+    
+    class BulletProp {
+        -static final int DURATION
+        
+        +BulletProp(int, int, int, int)
+        +effect(HeroAircraft): void
+    }
+    
+    class BulletPlusProp {
+        -static final int DURATION
+        
+        +BulletPlusProp(int, int, int, int)
+        +effect(HeroAircraft): void
+    }
+
+
+' 继承关系
+AbstractFlyingObject <|-- AbstractAircraft
+AbstractFlyingObject <|-- BaseBullet
+AbstractFlyingObject <|-- AbstractProp
+
+AbstractAircraft <|-- HeroAircraft
+AbstractAircraft <|-- AbstractEnemy
+
+AbstractEnemy <|-- MobEnemy
+AbstractEnemy <|-- EliteEnemy
+AbstractEnemy <|-- ElitePlusEnemy
+AbstractEnemy <|-- BossEnemy
+
+BaseBullet <|-- HeroBullet
+BaseBullet <|-- EnemyBullet
+
+AbstractProp <|-- BloodProp
+AbstractProp <|-- BombProp
+AbstractProp <|-- BulletProp
+AbstractProp <|-- BulletPlusProp
+
+' 实现关系
+AbstractAircraft ..|> Observer : implements
+BaseBullet ..|> Observer : implements
+BombProp ..|> Subject : implements
+
+
+@enduml

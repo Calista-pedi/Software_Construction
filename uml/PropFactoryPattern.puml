@@ -1,0 +1,88 @@
+@startuml
+'==================== 道具类 ====================
+abstract class AbstractProp {
+    + AbstractProp(int x,int y,int speedX,int speedY)
+    + forward(): void
+    {abstract} + effect(HeroAircraft): void
+}
+
+class BloodProp {
+    + BloodProp(int x,int y,int speedX,int speedY)
+    + effect(HeroAircraft heroAircraft): void
+}
+
+class BombProp {
+    + BombProp(int x,int y,int speedX,int speedY)
+    + effect(HeroAircraft heroAircraft): void
+    + addObserver(Observer): void
+    + notifyAllObservers(): void
+}
+
+class BulletProp {
+    + BulletProp(int x,int y,int speedX,int speedY)
+    + effect(HeroAircraft heroAircraft): void
+}
+
+class BulletPlusProp {
+    + BulletPlusProp(int x,int y,int speedX,int speedY)
+    + effect(HeroAircraft heroAircraft): void
+}
+
+AbstractProp <|-- BloodProp
+AbstractProp <|-- BombProp
+AbstractProp <|-- BulletProp
+AbstractProp <|-- BulletPlusProp
+
+'==================== 工厂接口与实现 ====================
+interface PropFactory {
+    + create(int x,int y): AbstractProp
+}
+
+enum PropType {
+    BLOOD
+    BOMB
+    BULLET
+    BULLET_PLUS
+}
+
+class UnifiedPropFactory {
+    - PropType type
+    + UnifiedPropFactory()
+    + setType(PropType): UnifiedPropFactory
+    + create(int,int): AbstractProp
+}
+
+PropFactory <|.. UnifiedPropFactory
+PropType ..> UnifiedPropFactory : uses
+
+UnifiedPropFactory ..> BloodProp : 《create》
+UnifiedPropFactory ..> BombProp : 《create》
+UnifiedPropFactory ..> BulletProp : 《create》
+UnifiedPropFactory ..> BulletPlusProp : 《create》
+
+''==================== 使用工厂的类 ====================
+'class AbstractEnemy {
+'    - UnifiedPropFactory propFactory
+'    {abstract} + mayDrop(): List<AbstractProp>
+'}
+'
+'class EliteEnemy {
+'    + mayDrop(): List<AbstractProp>
+'}
+'
+'class ElitePlusEnemy {
+'    + mayDrop(): List<AbstractProp>
+'}
+'
+'class BossEnemy {
+'    + mayDrop(): List<AbstractProp>
+'}
+'
+'AbstractEnemy <|-- EliteEnemy
+'AbstractEnemy <|-- ElitePlusEnemy
+'AbstractEnemy <|-- BossEnemy
+'
+'AbstractEnemy --> UnifiedPropFactory
+
+@enduml
+

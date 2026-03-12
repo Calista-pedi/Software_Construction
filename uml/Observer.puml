@@ -1,0 +1,78 @@
+@startuml 飞机大战观察者模式结构图
+
+' 抽象观察者接口
+abstract class Observer {
+    {abstract} + update() : void
+}
+
+' 抽象主题接口
+abstract class Subject {
+    - observers : Observer[]
+    {abstract} + addObserver(o : Observer) : void
+    {abstract} + removeObserver(o : Observer) : void
+    {abstract} + notifyAllObservers() : void
+}
+
+note right of Subject
+foreach (o in observers)
+    o.update()
+end note
+
+' 具体主题 - 炸弹道具
+class BombProp {
+    + addObserver(o : Observer) : void
+    + removeObserver(o : Observer) : void
+    + notifyAllObservers() : void
+    + effect() : void
+}
+
+' 具体观察者 - 敌机
+class AbstractEnemy {
+    {abstract} + update() : void
+}
+
+' 具体观察者 - 英雄机
+class HeroAircraft {
+    {abstract} + update() : void
+}
+
+' 具体观察者 - 子弹
+class BaseBullet {
+    {abstract} + update() : void
+}
+
+' 客户端 - 游戏主类
+class Game {
+    - heroAircraft : HeroAircraft
+    - enemyAircraft : List<AbstractEnemy>
+    - enemyBullets : List<BaseBullet>
+    - props : List<Subject>
+    - score : int
+    + Game(difficulty : String, soundEnabled : boolean)
+    + action() : void
+    + crashCheckAction() : void
+}
+
+' 继承/实现关系
+Subject <|-- BombProp
+Observer <|-- AbstractEnemy
+Observer <|-- HeroAircraft
+Observer <|-- BaseBullet
+
+' 组合关系（Subject 持有 Observer）
+Subject o--> Observer
+
+' 使用关系
+Game ..> BombProp
+Game ..> AbstractEnemy
+Game ..> HeroAircraft
+Game ..> BaseBullet
+
+note bottom of Game
+bomb = new BombProp()
+bomb.addObserver(enemy)
+bomb.addObserver(bullet)
+bomb.effect()
+end note
+
+@enduml
